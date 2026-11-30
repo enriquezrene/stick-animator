@@ -28,5 +28,13 @@ export default defineConfigWithVueTs(
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
+  {
+    name: 'app/options-api',
+    files: ['**/*.vue'],
+    rules: {
+      'vue/component-api-style': ['error', ['options']],
+    },
+  },
+
   skipFormatting,
 )

@@ -1,12 +1,15 @@
-import { describe, expect, it } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import App from '@/App.vue'
 import { homeRoutes } from '@/features/home'
 
 describe('Home navigation', () => {
-  it('returns to an empty Home page while keeping the navigation visible', async () => {
-    const router = createRouter({
+  let router: Router
+  let wrapper: VueWrapper
+
+  beforeEach(async () => {
+    router = createRouter({
       history: createMemoryHistory(),
       routes: [
         ...homeRoutes,
@@ -16,25 +19,30 @@ describe('Home navigation', () => {
     await router.push('/other')
     await router.isReady()
 
-    const wrapper = mount(App, { global: { plugins: [router] } })
+    wrapper = mount(App, { global: { plugins: [router] } })
+  })
 
-    try {
-      expect(wrapper.get('main').text()).toBe('Another page')
+  afterEach(() => {
+    wrapper.unmount()
+  })
 
-      const navigation = wrapper.get('nav[aria-label="Main navigation"]')
-      expect(navigation.findAll('a')).toHaveLength(1)
-      const homeLink = navigation.get('a')
-      expect(homeLink.text()).toBe('Home')
-      await homeLink.trigger('click')
-      await flushPromises()
+  it('returns to the prompt form while keeping the Home navigation visible', async () => {
+    expect(wrapper.get('main').text()).toBe('Another page')
 
-      expect(router.currentRoute.value.name).toBe('home')
-      expect(wrapper.get('main').attributes('aria-label')).toBe('Home')
-      expect(wrapper.get('main').element.childElementCount).toBe(0)
-      expect(wrapper.get('main').text()).toBe('')
-      expect(wrapper.get('nav a').attributes('aria-current')).toBe('page')
-    } finally {
-      wrapper.unmount()
-    }
+    const navigation = wrapper.get('nav[aria-label="Main navigation"]')
+    expect(navigation.findAll('a')).toHaveLength(1)
+    const homeLink = navigation.get('a')
+    expect(homeLink.text()).toBe('Home')
+    await homeLink.trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('home')
+    expect(wrapper.findAll('main')).toHaveLength(1)
+    expect(wrapper.get('main').attributes('aria-label')).toBe('Home')
+    const form = wrapper.get('main form')
+    expect(form.get('label').text()).toBe('Video prompt')
+    expect(form.get('label').attributes('for')).toBe(form.get('textarea').attributes('id'))
+    expect(form.get('button[type="submit"]').text()).toBe('Submit')
+    expect(wrapper.get('nav a').attributes('aria-current')).toBe('page')
   })
 })

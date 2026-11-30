@@ -1,7 +1,8 @@
 # Stick Animator
 
-Aplicación con Vue 3, TypeScript, Vite y Vue Router. Actualmente muestra una barra de
-navegación con la opción **Home** y una página vacía.
+Aplicación con Vue 3, TypeScript, Vite y Vue Router. Los componentes usan Options API.
+Home contiene un formulario para introducir y enviar un prompt localmente; la generación
+de video se integrará más adelante.
 
 ## Requisitos
 
@@ -83,10 +84,15 @@ La estructura actual es:
     │   └── __tests__/
     │       └── navigation.spec.ts
     └── features/
-        └── home/
-            ├── HomeView.vue
-            ├── routes.ts
-            └── index.ts
+        ├── home/
+        │   ├── HomeView.vue
+        │   ├── routes.ts
+        │   └── index.ts
+        └── video-prompt/
+            ├── VideoPromptForm.vue
+            ├── index.ts
+            └── __tests__/
+                └── VideoPromptForm.spec.ts
 ```
 
 - `src/main.ts` inicia Vue y registra el router. `src/App.vue` compone la navegación
@@ -95,14 +101,21 @@ La estructura actual es:
   de rutas, estilos globales y pruebas de integración de esa estructura.
 - `src/features/home/` es responsable de la página Home. `HomeView.vue` representa la
   página, `routes.ts` define su ruta e `index.ts` expone `homeRoutes` como interfaz pública.
+- `src/features/video-prompt/` contiene el formulario, la validación local, el evento
+  de envío tipado y sus pruebas. Home importa el componente desde su `index.ts` público.
 - `src/app/router.ts` importa esa interfaz pública y ensambla las rutas de la aplicación.
+
+Los componentes se declaran con `<script lang="ts">` y `defineComponent`: `components`
+registra los componentes hijos, `data()` contiene el estado, `computed` los valores
+derivados y `methods` las acciones. Las referencias al DOM se acceden con `this.$refs`.
+ESLint exige Options API y rechaza `<script setup>` y `setup()`.
 
 ### Añadir una feature
 
 1. Crea `src/features/<nombre>/` con un nombre que describa su propósito, por ejemplo,
    `timeline` o `playback`. Estas son funcionalidades futuras, no implementadas todavía.
 2. Empieza con pocos archivos y añade subcarpetas como `components/`, `domain/`,
-   `composables/`, `stores/`, `services/` o `__tests__/` cuando sean necesarias.
+   `stores/`, `services/` o `__tests__/` cuando sean necesarias.
 3. Mantén la lógica de dominio independiente de Vue y de los efectos externos.
    Coloca el acceso a almacenamiento, red o APIs del navegador en servicios o adaptadores.
 4. Expón solo lo necesario mediante `index.ts`. Los consumidores deben usar esa interfaz

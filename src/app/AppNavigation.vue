@@ -1,5 +1,11 @@
-<script setup lang="ts">
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { RouterLink } from 'vue-router'
+
+export default defineComponent({
+  name: 'AppNavigation',
+  components: { RouterLink },
+})
 </script>
 
 <template>

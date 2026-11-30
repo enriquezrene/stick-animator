@@ -19,7 +19,7 @@ These instructions apply to this directory and its descendants. Follow more spec
 - Split a file before it exceeds that limit, using meaningful responsibilities rather
   than arbitrary line ranges. Do not compress code to satisfy the limit.
 - Generated files, lockfiles, and static data are exempt. Do not edit generated output.
-- Each component, composable, store, and module must have one clear responsibility.
+- Each component, store, service, and module must have one clear responsibility.
 - Keep functions focused on one operation; aim for no more than 30 lines per function.
   Extract helpers when they clarify intent, rather than creating trivial indirection.
 - Prefer early returns and shallow branching. Extract complex conditions into named values.
@@ -28,7 +28,7 @@ These instructions apply to this directory and its descendants. Follow more spec
 
 - Organize application code by feature as the default. Place each capability under
   `src/features/<feature>/`, using domain names such as `timeline`, `playback`, or `export`.
-- Keep a feature's components, views, composables, stores, domain logic, services, types,
+- Keep a feature's components, views, stores, domain logic, services, types,
   tests, and assets together inside that feature. Reuse within one feature does not make
   code application-wide shared code.
 - Start small features with a flat directory. Add local folders such as `components/`,
@@ -58,16 +58,23 @@ These instructions apply to this directory and its descendants. Follow more spec
 
 ## Vue components and state
 
-- Use single-file components with `<script setup lang="ts">` and the Composition API.
+- Use single-file components with `<script lang="ts">` and the Options API through
+  `defineComponent`. Do not use `<script setup>`, `setup()`, or Composition API composables.
+- Register child components explicitly in `components`. Keep instance state in `data()`,
+  derived values in `computed`, actions in `methods`, and lifecycle work in Options API hooks.
+- Use regular functions for options that access `this`; do not use arrow functions
+  for methods, computed getters, lifecycle hooks, or `data()` that need instance context.
 - Extract components for distinct UI responsibilities, repeated markup, and complex
   interactions. Keep templates readable and move substantial logic into the script.
 - Define typed props and emits. Treat props as read-only and communicate changes through
   explicit events or typed `v-model` contracts.
-- Prefer local state. Use composables for reactive behavior and Pinia only for state
-  shared across unrelated components or routes.
+- Prefer component-local state and plain feature modules for reusable logic. Use Pinia
+  only for state shared across unrelated components or routes, with option stores
+  defining `state`, `getters`, and `actions` rather than setup stores.
 - Use `computed` for derived values. Use watchers for necessary side effects, not to
   duplicate state that can be derived.
-- Keep DOM manipulation inside focused components, composables, or browser adapters.
+- Keep DOM manipulation inside focused components or browser adapters. Use template
+  refs through `this.$refs` and narrow their types before accessing DOM methods.
   Release listeners, timers, subscriptions, and animation frames when their owner ends.
 - Use stable, unique keys for lists. Avoid array-index keys for mutable lists.
 - Prefer slots and composition over components with many unrelated boolean props.
@@ -83,8 +90,8 @@ These instructions apply to this directory and its descendants. Follow more spec
 - Use PascalCase and multiword names for components and their files, such as
   `AnimationTimeline.vue`. `App.vue` is the root-component exception.
 - Use camelCase for variables, functions, and ordinary TypeScript modules.
-- Name composables `useSomething`, Pinia stores `useSomethingStore`, and booleans with
-  meaningful prefixes such as `is`, `has`, `can`, or `should`.
+- Name Pinia stores `useSomethingStore` and booleans with meaningful prefixes such as
+  `is`, `has`, `can`, or `should`.
 - Use PascalCase for types and interfaces, without `I` prefixes. Use UPPER_SNAKE_CASE
   for genuine module-level constants, not every immutable local variable.
 - Use verbs for actions and event names that clearly describe the interaction.
