@@ -71,7 +71,7 @@ describe('VideoPromptForm', () => {
     expect(wrapper.emitted('submit')).toBeUndefined()
     expect(error.text()).toBe('Enter a prompt describing your video.')
     expect(input.attributes('aria-invalid')).toBe('true')
-    expect(input.attributes('aria-describedby').split(' ')).toContain(error.attributes('id'))
+    expect(input.attributes('aria-describedby')?.split(' ')).toContain(error.attributes('id'))
     expect(document.activeElement).toBe(input.element)
     expect(wrapper.get('[role="status"]').text()).toBe('')
   })
@@ -99,7 +99,7 @@ describe('VideoPromptForm', () => {
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     expect(input.attributes('aria-invalid')).toBe('false')
-    expect(input.attributes('aria-describedby').split(' ')).not.toContain(errorId)
+    expect(input.attributes('aria-describedby')?.split(' ')).not.toContain(errorId)
     await submitForm()
 
     expect(wrapper.emitted('submit')).toEqual([['A stick figure jumps.']])
